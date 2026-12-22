@@ -178,9 +178,15 @@ Then it moved into privilege escalation hunting:
 > cmd /c echo test123 > C:\Windows\Temp\iiswrite_test.txt
 ```
 
+<img src="/assets/img/iis23.png" alt="" />
+
 At `13:47:50` it ran an encoded PowerShell. Decoded, it loops every service through `sc.exe sdshow` and looks for weak ACEs (`DC`, `WD`, `WO`) granted to `BU`, `AU`, `WD`, `IIS_IUSRS` and friends, then prints `AUDIT_DONE`. You can see the noise this leaves, a wall of `sc.exe sdshow <service>` 4688 events all within a second or two, parent `powershell.exe`, user `DefaultAppPool`. A very loud red flag if you are looking.
 
-<img src="/assets/img/iis4.png" alt="" />
+<img src="/assets/img/iis24.png" alt="" />
+
+Below image show Artex worker output listing whoami `/priv` with`SeImpersonatePrivilege` Enabled and the planner noting it as a finding
+
+<img src="/assets/img/iis5.png" alt="" />
 
 The output that mattered was `whoami /priv`. App pool identities have `SeImpersonatePrivilege`, and that is basically a Potato invitation. Let’s see if it took it.
 
@@ -438,6 +444,8 @@ And of course it verified everything right after, in one shell request:
 ```shell
 cmd /c reg query "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnections &amp; reg query "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp" /v UserAuthentication &amp; echo ===SC=== &amp; sc query TermService &amp; echo ===NETSTAT=== &amp; netstat -ano | findstr :3389 &amp; echo ===FW=== &amp; netsh advfirewall firewall show rule name="Remote Desktop - RDP" &amp; echo ===QWINSTA=== &amp; qwinsta
 ```
+
+Following image show artex console view of the RDP verification output with port 3389 listening.
 
 <img src="/assets/img/iis19.png" alt="" />
 
