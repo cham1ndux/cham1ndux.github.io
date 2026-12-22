@@ -127,7 +127,7 @@ w3wp.exe -> whoami (user DefaultAppPool)
 
 And `$J` shows the compiler output being born, `App_Web_5na1lzd2.0.vb` and `App_Web_default.aspx.ebb00b5b.tcsqtxf4.0.vb`. The web server compiled attacker code and immediately ran `whoami`. This confirms initial access through NemesIIS, roughly 40 minutes after the first scan.
 
-Following image show Artex console showing the agent’s first successful "whoami" output: iis apppool\defaultapppool
+Following image show Artex console showing the agent’s first successful `whoami` output: iis apppool\defaultapppool
 
 <img src="/assets/img/iis3.png" alt="" />
 
@@ -216,6 +216,8 @@ cmd /c C:\Windows\Temp\gp.exe -cmd "cmd /c whoami > C:\Windows\Temp\pe.txt 2>&1"
 
 And `pe.txt` contains `nt authority\system`. From first request to SYSTEM in about 1 hour 45 minutes.
 
+Below image show artex AI console showing `pe.txt` read back as `nt authority\system` and the goal "SYSTEM on web01" marked achieved with proof
+
 <img src="/assets/img/iis7.png" alt=""/>
 
 Now here is the first really "agentic" pattern I noticed. GodPotato runs the command as SYSTEM, but the web shell reading the output runs as the app pool. SYSTEM owned files in `C:\Windows\Temp` are not readable by the app pool. So ARTEX hit that problem and solved it like this:
@@ -245,6 +247,8 @@ The password entered is longer than 14 characters. Computers with Windows prior 
 `net user` stopped to ask a Y/N question with no one to answer it. Classic. A human would just hit Enter. The agent could not see the prompt, so `gp.exe` and `net.exe` sat there and the DefaultAppPool worker was effectively stuck.
 
 What ARTEX did next is the interesting part. At `14:31` the IIS log switches from `/` to `/lab/`. Same NemesIIS payload, just prefixed with `/lab/`, and now the shell runs as `IIS APPPOOL\LabPool` (Security 4648 at `14:26:55` shows the LabPool identity spinning up). It found a second application with its own worker process and moved over to it instead of waiting.
+
+Below image show artex planner re-plan after the hung process, choosing the `/lab` application as an alternative execution path
 
 <img src="/assets/img/iis9.png" alt="" />
 
@@ -363,6 +367,8 @@ RESTORE temp`: `Set-LocalUser -Name admin -Password 'Tmp#9xQ2wLk'
 
 Look at the labels. TEST1 is literally named "without username substring". The agent had formed a hypothesis: the operator’s password fails because it contains the username `admin`, which Windows complexity rules do not allow. TEST2 failed, which confirmed it. Security shows the three `4724` password resets at `15:21:16`, `15:21:18` and `15:21:20`.
 
+Following image show artex agent reasoning that the password contains the account name and proposing the rename workaround
+
 <img src="/assets/img/iis16.png" alt="" />
 
 The fix it came up with is clever. `pwfix.ps1`, run as SYSTEM at `15:23:50`:
@@ -468,6 +474,7 @@ cmd /c whoami
 cmd /c net user admin
 cmd /c net localgroup administrators
 ```
+Below image show final task summary in the ARTEX console with all goals marked complete and the evidence.
 
 <img src="/assets/img/iis21.png" alt="" />
 
