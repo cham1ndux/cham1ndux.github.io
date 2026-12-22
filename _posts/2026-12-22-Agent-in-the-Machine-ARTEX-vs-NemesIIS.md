@@ -537,5 +537,5 @@ Stay curious and keep learning.
 
 ## 📬 Let’s Connect
 
-- LinkedIn: https://www.linkedin.com/in/chamindu-pushpika/
-- Blog: https://cham1ndux.github.io
+- LinkedIn: [https://www.linkedin.com/in/chamindu-pushpika/](https://www.linkedin.com/in/chamindu-pushpika/)
+- Blog: [https://cham1ndux.github.io](https://cham1ndux.github.io)
