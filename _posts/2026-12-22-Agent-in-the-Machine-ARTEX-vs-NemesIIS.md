@@ -101,7 +101,9 @@ TRACE / and GET /trace.axd were also tried
 
 The ASP.NET 1309 events line up with these, `Illegal characters in path` at `12:46:08` and `A potentially dangerous Request.Path value was detected from the client (:)` a bit later. This tells us the agent was fingerprinting how this server handles quotes, colons and long paths before committing to an exploit. Not random noise, it was checking preconditions.
 
-![Artex agent reasoning about the 500 vs 400 responses and decidin ageng the target looks like classic ASP.NET](/assets/img/iis1.png)
+Below image show Artex agent reasoning about the 500 vs 400 responses and decidin ageng the target looks like classic ASP.NET
+
+<img src="/assets/img/iis1.png" alt="" />
 
 ## One Request to Rule Them All
 
@@ -124,6 +126,8 @@ w3wp.exe -> whoami (user DefaultAppPool)
 <img src="/assets/img/iis2.png" alt="" />
 
 And `$J` shows the compiler output being born, `App_Web_5na1lzd2.0.vb` and `App_Web_default.aspx.ebb00b5b.tcsqtxf4.0.vb`. The web server compiled attacker code and immediately ran `whoami`. This confirms initial access through NemesIIS, roughly 40 minutes after the first scan.
+
+Following image show Artex console showing the agent’s first successful "whoami" output: iis apppool\defaultapppool
 
 <img src="/assets/img/iis3.png" alt="" />
 
