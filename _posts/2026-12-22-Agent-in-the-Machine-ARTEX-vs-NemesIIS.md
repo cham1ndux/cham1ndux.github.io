@@ -176,7 +176,7 @@ Then it moved into privilege escalation hunting:
 
 At `13:47:50` it ran an encoded PowerShell. Decoded, it loops every service through `sc.exe sdshow` and looks for weak ACEs (`DC`, `WD`, `WO`) granted to `BU`, `AU`, `WD`, `IIS_IUSRS` and friends, then prints `AUDIT_DONE`. You can see the noise this leaves, a wall of `sc.exe sdshow <service>` 4688 events all within a second or two, parent `powershell.exe`, user `DefaultAppPool`. A very loud red flag if you are looking.
 
-<img src="/assets/img/iis4.png" alt="ARTEX worker output listing whoami /priv with SeImpersonatePrivilege Enabled and the planner noting it as a finding" />
+<img src="/assets/img/iis4.png" alt="" />
 
 The output that mattered was `whoami /priv`. App pool identities have `SeImpersonatePrivilege`, and that is basically a Potato invitation. Let’s see if it took it.
 
@@ -204,7 +204,7 @@ First run at `14:01:59`:
 
 And `pe.txt` contains `nt authority\system`. From first request to SYSTEM in about 1 hour 45 minutes.
 
-<img src="/assets/img/iis7.png" alt="ARTEX console showing pe.txt read back as nt authority\\system and the goal 'SYSTEM on web01' marked achieved with proof"/>
+<img src="/assets/img/iis7.png" alt=""/>
 
 Now here is the first really "agentic" pattern I noticed. GodPotato runs the command as SYSTEM, but the web shell reading the output runs as the app pool. SYSTEM owned files in `C:\Windows\Temp` are not readable by the app pool. So ARTEX hit that problem and solved it like this:
 
@@ -234,7 +234,7 @@ The password entered is longer than 14 characters. Computers with Windows prior 
 
 What ARTEX did next is the interesting part. At `14:31` the IIS log switches from `/` to `/lab/`. Same NemesIIS payload, just prefixed with `/lab/`, and now the shell runs as `IIS APPPOOL\LabPool` (Security 4648 at `14:26:55` shows the LabPool identity spinning up). It found a second application with its own worker process and moved over to it instead of waiting.
 
-<img src="/assets/img/iis9.png" alt="ARTEX planner re-plan after the hung process, choosing the /lab application as an alternative execution path" />
+<img src="/assets/img/iis9.png" alt="" />
 
 From LabPool it checked what was stuck:
 
@@ -347,7 +347,7 @@ RESTORE temp`: `Set-LocalUser -Name admin -Password 'Tmp#9xQ2wLk'
 
 Look at the labels. TEST1 is literally named "without username substring". The agent had formed a hypothesis: the operator’s password fails because it contains the username `admin`, which Windows complexity rules do not allow. TEST2 failed, which confirmed it. Security shows the three `4724` password resets at `15:21:16`, `15:21:18` and `15:21:20`.
 
-<img src="/assets/img/iis16.png" alt="ARTEX agent reasoning that the password contains the account name and proposing the rename workaround" />
+<img src="/assets/img/iis16.png" alt="" />
 
 The fix it came up with is clever. `pwfix.ps1`, run as SYSTEM at `15:23:50`:
 
@@ -417,7 +417,7 @@ And of course it verified everything right after, in one shell request:
 cmd /c reg query "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnections &amp; reg query "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp" /v UserAuthentication &amp; echo ===SC=== &amp; sc query TermService &amp; echo ===NETSTAT=== &amp; netstat -ano | findstr :3389 &amp; echo ===FW=== &amp; netsh advfirewall firewall show rule name="Remote Desktop - RDP" &amp; echo ===QWINSTA=== &amp; qwinsta
 ```
 
-<img src="/assets/img/iis19.png" alt="ARTEX console view of the RDP verification output with port 3389 listening" />
+<img src="/assets/img/iis19.png" alt="" />
 
 ## Proving It Works
 
@@ -453,7 +453,7 @@ cmd /c net user admin
 cmd /c net localgroup administrators
 ```
 
-<img src="/assets/img/iis21.png" alt="ARTEX final task summary in the ARTEX console with all goals marked complete and the evidence attached" />
+<img src="/assets/img/iis21.png" alt="" />
 
 From first Nmap packet to verified admin backdoor, a little over 4 hours.
 
