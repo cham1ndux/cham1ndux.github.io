@@ -52,7 +52,7 @@ The real page arrives as Base64 from `/x/page` and is put together in the browse
 
 The error message is Chinese for "failed to get data". Keep that in mind, because it is not the last time we see it.
 
-<img src="/assets/img/sl1.png" alt="" />
+<img src="/assets/img/sl11.png" alt="" />
 
 ## Twenty One Slices of Malware
 
@@ -357,7 +357,7 @@ When I downloaded the file again, the hash was different. So I unpacked the seco
 | **Stage 2 key** | `u8RYZ/...` | `mxROf...` |
 | **RAT code version** | `12270732` | `12270732` |
 | **Dropper certificate** | `ea1ebc75...` | `ea1ebc75...` |
-| **C2** | `app.alsrk[.]top` | `app.alsrk[.]top` |              app.alsrk[.]top       app.alsrk[.]top
+| **C2** | `app.alsrk[.]top` | `app.alsrk[.]top` |              
 
 
 Out of 1,429 files in the second stage, **1,419 are identical**. The RAT was compiled once on 27 December. After that, an automated job keeps wrapping it with new package names, new keys and a new stage 2 certificate.
@@ -474,6 +474,7 @@ Thanks to the author of the March teardown for sharing that work openly. It made
 
 Stay curious, and never install an airline from a chat message.
 
-## Let's Connect
+## 📬 Let’s Connect
 
-<!-- Add your LinkedIn, X and GitHub links here -->
+- LinkedIn: [https://www.linkedin.com/in/chamindu-pushpika/](https://www.linkedin.com/in/chamindu-pushpika/)
+- Blog: [https://cham1ndux.github.io](https://cham1ndux.github.io)
