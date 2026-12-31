@@ -464,12 +464,6 @@ If you defend a network or a bank:
 - Alert on apps that combine a VPN service with package installation.
 - Treat accessibility access given to an unknown app as a serious warning sign.
 
-If you are a normal user:
-
-- SriLankan Airlines [does not ask customers to download apps through WhatsApp, SMS or social media links](https://www.newswire.lk/2026/10/19/srilankan-airlines-warns-public-of-fake-mobile-app-scam/).
-- If you installed this app, put the phone in flight mode, call your bank **from another device**, and change your passwords there. Keep the phone as evidence before you reset it.
-- Report it to Sri Lanka CERT and the police.
-
 Thanks to the author of the March teardown for sharing that work openly. It made this one easier.
 
 Stay curious, and never install an airline from a chat message.
