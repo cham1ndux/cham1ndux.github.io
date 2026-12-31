@@ -14,13 +14,12 @@ image:
 ---
 # HTB Sherlock: OpSalwarKameez24-1: Super-Star
 
-![[../assets/img/black.png]]
-
 ## Background
 
 ### Scenario
 
 StoreD Technologies' customer support team operates tirelessly around the clock in 24/7 shifts to meet customer needs. During the Diwali season, employees have been receiving genuine discount coupons as part of the celebrations. However, this also presented an opportunity for a threat actor to distribute fake discount coupons via email to infiltrate the organization's network. One of the employees received a suspicious email, triggering alerts for enumeration activities following a potential compromise. The malicious activity was traced back to an unusual process. The Incident Response Team has extracted the malicious binaries and forwarded them to the reverse engineering team for further analysis. This is a warning that this Sherlock includes software that is going to interact with your computer and files. This software has been intentionally included for educational purposes and is NOT intended to be executed or used otherwise. Always handle such files in isolated, controlled, and secure environments. One the Sherlock zip has been unzipped, you will find a DANGER.txt file. Please read this to proceed.
+
 ### Incident Overview
 
 - **Organization**: StoreD Technologies
@@ -50,7 +49,7 @@ To solve this challenge, I’ll need to answer the following 9 questions:
 
 The download has two files in it:
 
-![[../assets/img/001.png]]
+<img src="/assets/img/001.png" alt="" />
 
 ## Analysis
 
@@ -64,25 +63,25 @@ Got the MD5 hash of this file
 
 Later, when this file is analysed in VirusTotal, it shows a very low count of detections for malicious.
 
-![[../assets/img/003.png]]
+<img src="/assets/img/003.png" alt="" />
 
 In the **Detail** tab of VirusTotal, under **Basic Properties**, you can identify that a file was created with **NSIS** (Nullsoft Scriptable Install System) by looking for specific indicators.
 
-![[../assets/img/004.png]]
+<img src="/assets/img/004.png" alt="" />
 
 A **Nullsoft Installer Self-Extracting Archive** refers to an executable file created using the **Nullsoft Scriptable Install System (NSIS)**, an open-source tool originally developed by Nullsoft (the creators of Winamp) for packaging and distributing software applications on Windows. NSIS enables developers to bundle their application files along with any necessary resources, configuration settings, and installation instructions into a single installer. When executed, this self-extracting archive automatically unpacks its contents and initiates the installation process, without requiring an external decompression tool like WinZip or 7-Zip.
 
 And we can identify this using the `die` tool.
 
-![[../assets/img/005.png]]
+<img src="/assets/img/005.png" alt="" />
 
 Then `Electron-Coupon.exe` this file was extracted using 7zip. Then the following files were found there.
 
-![[../assets/img/006.png]]
+<img src="/assets/img/006.png" alt="" />
 
 Within the extracted files, another `.7z` file was found. This file was further extracted using 7-Zip, revealing the following files and folders:.
 
-![[../assets/img/008.png]]
+<img src="/assets/img/008.png" alt="" />
 
 Based on the extracted files, this appears to be an **Electron-based application**. Here are some indicators:
 
@@ -99,27 +98,27 @@ These file types and libraries suggest this is likely an Electron app packaged w
 
 After `Electron-Coupon.exe` is executed, the file self-extracts and a file named `coupon.exe` starts to execute. That process can be identified by checking the behavior of Electron-Coupon.exe file in Virustotal. 
 
-![[../assets/img/009.png]]
+<img src="/assets/img/009.png" alt="" />
 
 This file can be viewed in the list of files extracted in the Electron-Coupon.exe application.
 
-![[../assets/img/010.png]]
+<img src="/assets/img/010.png" alt="" />
 
 I found out that this is a JavaScript base application using die tool.
 
-![[../assets/img/012.png]]
+<img src="/assets/img/012.png" alt="" />
 
 The main application code is located in `resources\app.asar`:
 
-![[../assets/img/013.png]]
+<img src="/assets/img/013.png" alt="" />
 
 You can unpack it in different ways, but I will do it using the [Asar7z](https://www.tc4shell.com/en/7zip/asar/) plugin. To do this, install the plugins in the Formats folder in the` 7-Zip` installation directory:
 
-![[../assets/img/015.png]]
+<img src="/assets/img/015.png" alt="" />
 
 After that we will get the unpacked files from the `asar` file:
 
-![[../assets/img/014.png]]
+<img src="/assets/img/014.png" alt="" />
 
 When launched, the program loads `extraResources/preload.js:`
 
@@ -205,8 +204,8 @@ if ("WebSocket" in window)
 
 To answer the question about the `XOR` decryption key, we need to open the attached PCAP file in Wireshark and set the filter to http:
 
-![[../assets/img/017.png]]
-![[../assets/img/018.png]]
+<img src="/assets/img/017.png" alt="" />
+<img src="/assets/img/018.png" alt="" />
 
 The answer to question #4 is `ec1ee034ec1ee034​`.
 
@@ -258,14 +257,14 @@ http.get(options, function(res) {
 };
 ```
 
-![[../assets/img/019.png]]
+<img src="/assets/img/019.png" alt="" />
 
 This allows us to answer question #5 — `15.206.13.31, 4444, cmd.exe`. Very similar to a reverse shell.
 
 Let's set the filter `ip.src == 15.206.13.31` in Wireshark and find the first two commands that the attacker executed after receiving the shell:
 
-![[../assets/img/020.png]]
-![[../assets/img/021.png]]
+<img src="/assets/img/020.png" alt="" />
+<img src="/assets/img/021.png" alt="" />
 
 The answer to question #6 is `whoami, ipconfig`.
 
@@ -378,7 +377,8 @@ function func_unknown_000001EA02BDD9D1(a0, a1, a2, a3, a4)
 
 To answer question #9, you will have to take the contents of register `r15`, remove the commas and send it to CyberChef — `COUPON1337:`
 
-![[../assets/img/022.png]]
+<img src="/assets/img/022.png" alt="" />
+
 ## Question Answers
 
 1. What is the process name of malicious NodeJS application?
@@ -399,4 +399,3 @@ To answer question #9, you will have to take the contents of register `r15`, rem
 	`CreateThread`
 9. Submit the fake discount coupon that the attacker intended to present to the victim.
 	`COUPON1337`
-

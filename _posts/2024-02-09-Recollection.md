@@ -3,7 +3,7 @@ title: Recollection Sherlock
 date: 2024-02-11 12:00:00
 categories: [HTB, Sherlock]
 tags: [htb]
-pin: true
+pin: false
 math: true
 mermaid: true
 image:
